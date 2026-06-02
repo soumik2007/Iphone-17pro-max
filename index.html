@@ -410,6 +410,12 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
+  <!-- Vercel Web Analytics -->
+  <script type="module">
+    import { inject } from './node_modules/@vercel/analytics/dist/index.mjs';
+    inject();
+  </script>
+
   <!-- Script logic hook -->
   <script src="./index.js"></script>
 </body>
