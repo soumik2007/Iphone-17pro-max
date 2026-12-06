@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     containerId: 'sequence-container-1',
     images: [],
     loadedCount: 0,
+    done: false,
     currentFrame: 1,
     targetFrame: 1
   };
@@ -41,15 +42,15 @@ document.addEventListener('DOMContentLoaded', () => {
     containerId: 'sequence-container-2',
     images: [],
     loadedCount: 0,
+    done: false,
     currentFrame: 1,
     targetFrame: 1
   };
 
   // Simple Apple "hello" preloader elements
   const preloader = document.getElementById('preloader');
-  const helloSvg = document.querySelector('.hello-svg');
   const helloPath = document.getElementById('hello-path');
-  const totalCriticalImages = animation1Config.totalFrames + animation2Config.totalFrames;
+  let totalCriticalImages = animation1Config.totalFrames + animation2Config.totalFrames;
 
   const HELLO_PATH_LENGTH = 1000; // Matches pathLength="1000" on #hello-path
   if (helloPath) {
@@ -80,6 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
       
       const track = decoder.tracks.selectedTrack;
       config.totalFrames = track.frameCount;
+      totalCriticalImages = animation1Config.totalFrames + animation2Config.totalFrames;
       
       // Decode all frames sequentially
       for (let i = 0; i < config.totalFrames; i++) {
@@ -98,6 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
       
       // Close the decoder engine once completed to free memory
       decoder.close();
+      config.done = true;
     } catch (err) {
       console.warn('WebP animation decoder failed or unsupported, using fallback:', err);
       fallbackWebPPreloader(config);
@@ -116,78 +119,69 @@ document.addEventListener('DOMContentLoaded', () => {
       // Update loaded count to finish loading screen
       config.loadedCount = config.totalFrames;
       overallLoaded += config.totalFrames;
+      config.done = true;
     };
     img.onerror = () => {
       console.error('Failed to load fallback WebP image.');
       config.loadedCount = config.totalFrames;
       overallLoaded += config.totalFrames;
+      config.done = true;
     };
   }
 
-  // Smooth Apple "hello" calligraphic draw loop (continuous ease-in-out, decoupled from network chunk jitter)
-  const HELLO_DRAW_MS = 1800;
-  const HELLO_HOLD_MS = 400;
-  const HELLO_FADE_MS = 350;
-  const HELLO_CYCLE_MS = HELLO_DRAW_MS + HELLO_HOLD_MS + HELLO_FADE_MS;
-  let helloStartTime = null;
-  let preloaderDismissed = false;
-
-  function easeInOutCubic(t) {
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  }
+  // Single-pass Apple "hello" draw tied to asset loading (no repeating loop)
+  const MAX_DRAW_RATE = 0.72; // Caps speed (~1.4s minimum smooth write even on cached reloads)
+  let displayProgress = 0;
+  let lastFrameTime = null;
 
   function runPreloaderLoop(now) {
-    if (preloaderDismissed) return;
-    if (helloStartTime === null) helloStartTime = now;
+    const dt = lastFrameTime ? Math.min((now - lastFrameTime) / 1000, 0.05) : 0.016;
+    lastFrameTime = now;
 
-    const assetsReady = overallLoaded >= totalCriticalImages;
-    const cycleElapsed = (now - helloStartTime) % HELLO_CYCLE_MS;
+    const allFilesLoaded = animation1Config.done && animation2Config.done;
+    let targetProgress = allFilesLoaded
+      ? 1
+      : Math.min(overallLoaded / Math.max(totalCriticalImages, 1), 0.96);
 
-    if (cycleElapsed <= HELLO_DRAW_MS) {
-      // Smoothly draw "hello" from start to end
-      const progress = easeInOutCubic(cycleElapsed / HELLO_DRAW_MS);
-      if (helloSvg) helloSvg.style.opacity = '1';
+    // Gentle initial lead-in while the first WebP is downloading
+    if (!allFilesLoaded && overallLoaded === 0) {
+      targetProgress = 0.12;
+    }
+
+    if (displayProgress < targetProgress) {
+      const diff = targetProgress - displayProgress;
+      const step = Math.min(diff * Math.min(dt * 4.5, 1) + 0.08 * dt, MAX_DRAW_RATE * dt);
+      displayProgress = Math.min(displayProgress + step, targetProgress);
+    }
+
+    if (helloPath) {
+      helloPath.style.strokeDashoffset = HELLO_PATH_LENGTH * (1 - displayProgress);
+    }
+
+    if (allFilesLoaded && displayProgress >= 0.999) {
       if (helloPath) {
-        helloPath.style.strokeDashoffset = HELLO_PATH_LENGTH * (1 - progress);
+        helloPath.style.strokeDashoffset = 0;
       }
-      requestAnimationFrame(runPreloaderLoop);
+
+      // Initialize scroll canvases underneath before fading out preloader
+      initScrollAnimations();
+
+      setTimeout(() => {
+        if (preloader) {
+          preloader.style.pointerEvents = 'none';
+          preloader.style.opacity = '0';
+          setTimeout(() => {
+            preloader.style.display = 'none';
+          }, 600);
+        }
+      }, 250);
       return;
     }
 
-    if (cycleElapsed <= HELLO_DRAW_MS + HELLO_HOLD_MS) {
-      // Hold full "hello" cleanly
-      if (helloSvg) helloSvg.style.opacity = '1';
-      if (helloPath) helloPath.style.strokeDashoffset = 0;
-
-      if (assetsReady) {
-        // Complete: initialize scroll canvases underneath, then fade preloader out
-        preloaderDismissed = true;
-        initScrollAnimations();
-
-        setTimeout(() => {
-          if (preloader) {
-            preloader.style.pointerEvents = 'none';
-            preloader.style.opacity = '0';
-            setTimeout(() => {
-              preloader.style.display = 'none';
-            }, 600);
-          }
-        }, 250);
-        return;
-      }
-
-      requestAnimationFrame(runPreloaderLoop);
-      return;
-    }
-
-    // Still loading after hold: softly fade "hello" out before writing again
-    const fadeProgress = (cycleElapsed - HELLO_DRAW_MS - HELLO_HOLD_MS) / HELLO_FADE_MS;
-    if (helloSvg) helloSvg.style.opacity = String(Math.max(1 - fadeProgress, 0));
-    if (helloPath) helloPath.style.strokeDashoffset = 0;
     requestAnimationFrame(runPreloaderLoop);
   }
 
-  // Trigger smooth Apple "hello" loop
+  // Trigger single-pass Apple "hello" draw loop
   requestAnimationFrame(runPreloaderLoop);
 
   // Track visibility of scroll sequences to save rendering overhead
