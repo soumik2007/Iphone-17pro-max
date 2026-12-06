@@ -20,8 +20,8 @@
       transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     }
     #hello-path {
-      stroke-dasharray: 2000;
-      stroke-dashoffset: 2000;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
     }
   </style>
 
@@ -43,6 +43,7 @@
         </defs>
         <path
           id="hello-path"
+          pathLength="1000"
           d="M 28 88 C 52 72, 76 42, 76 24 C 76 14, 62 16, 59 30 C 55 54, 51 82, 49 102 C 52 80, 64 66, 76 66 C 87 66, 89 80, 87 93 C 86 101, 93 105, 102 100 C 116 93, 133 82, 133 71 C 133 63, 120 63, 116 72 C 111 84, 115 102, 131 102 C 143 102, 155 92, 165 78 C 178 60, 192 36, 192 23 C 192 14, 179 16, 176 30 C 172 55, 169 83, 173 96 C 176 104, 188 104, 199 93 C 214 78, 232 40, 232 23 C 232 14, 219 16, 216 30 C 212 55, 209 83, 213 96 C 216 104, 229 104, 243 92 C 254 81, 266 70, 279 69 C 266 68, 254 80, 255 93 C 256 105, 274 105, 285 95 C 296 85, 294 69, 280 69 C 272 69, 272 80, 285 82 C 300 84, 316 78, 328 70"
           stroke="url(#hello-stroke-gradient)"
           stroke-width="6.5"
@@ -50,9 +51,6 @@
           stroke-linejoin="round"
         />
       </svg>
-      <div class="hello-progress-track">
-        <div class="hello-progress-bar" id="hello-progress-bar"></div>
-      </div>
     </div>
   </div>
 

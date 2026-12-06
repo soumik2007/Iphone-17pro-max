@@ -47,20 +47,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Simple Apple "hello" preloader elements
   const preloader = document.getElementById('preloader');
+  const helloSvg = document.querySelector('.hello-svg');
   const helloPath = document.getElementById('hello-path');
-  const helloProgressBar = document.getElementById('hello-progress-bar');
   const totalCriticalImages = animation1Config.totalFrames + animation2Config.totalFrames;
 
-  let helloPathLength = 0;
+  const HELLO_PATH_LENGTH = 1000; // Matches pathLength="1000" on #hello-path
   if (helloPath) {
-    helloPathLength = helloPath.getTotalLength();
-    helloPath.style.strokeDasharray = helloPathLength;
-    helloPath.style.strokeDashoffset = helloPathLength;
+    helloPath.style.strokeDasharray = HELLO_PATH_LENGTH;
+    helloPath.style.strokeDashoffset = HELLO_PATH_LENGTH;
   }
 
   let overallLoaded = 0;
-  let targetPercent = 0;
-  let displayPercent = 0;
 
   // Track scroll positions for animation interpolation
   let isNavigating = false;
@@ -97,7 +94,6 @@ document.addEventListener('DOMContentLoaded', () => {
         
         config.loadedCount++;
         overallLoaded++;
-        targetPercent = Math.min((overallLoaded / totalCriticalImages) * 100, 100);
       }
       
       // Close the decoder engine once completed to free memory
@@ -120,65 +116,78 @@ document.addEventListener('DOMContentLoaded', () => {
       // Update loaded count to finish loading screen
       config.loadedCount = config.totalFrames;
       overallLoaded += config.totalFrames;
-      targetPercent = Math.min((overallLoaded / totalCriticalImages) * 100, 100);
     };
     img.onerror = () => {
       console.error('Failed to load fallback WebP image.');
       config.loadedCount = config.totalFrames;
       overallLoaded += config.totalFrames;
-      targetPercent = Math.min((overallLoaded / totalCriticalImages) * 100, 100);
     };
   }
-  // Smoothly draw the Apple "hello" script as WebP animations decode
-  function runPreloaderLoop() {
-    const step = Math.min((targetPercent - displayPercent) * 0.08 + 0.35, 1.4);
 
-    if (displayPercent < targetPercent) {
-      displayPercent += step;
-    } else if (displayPercent < 98) {
-      displayPercent += 0.12;
-    }
+  // Smooth Apple "hello" calligraphic draw loop (continuous ease-in-out, decoupled from network chunk jitter)
+  const HELLO_DRAW_MS = 1800;
+  const HELLO_HOLD_MS = 400;
+  const HELLO_FADE_MS = 350;
+  const HELLO_CYCLE_MS = HELLO_DRAW_MS + HELLO_HOLD_MS + HELLO_FADE_MS;
+  let helloStartTime = null;
+  let preloaderDismissed = false;
 
-    displayPercent = Math.min(displayPercent, 100);
-    const roundedPercent = Math.round(displayPercent);
-
-    // Animate the cursive "hello" stroke-dashoffset
-    if (helloPath && helloPathLength > 0) {
-      helloPath.style.strokeDashoffset = helloPathLength * (1 - displayPercent / 100);
-    }
-
-    // Update minimalist progress bar
-    if (helloProgressBar) {
-      helloProgressBar.style.width = `${displayPercent}%`;
-    }
-
-    // Wait for both WebP sequences and smooth draw completion
-    if (overallLoaded >= totalCriticalImages && roundedPercent >= 100) {
-      if (helloPath) {
-        helloPath.style.strokeDashoffset = 0;
-      }
-      if (helloProgressBar) {
-        helloProgressBar.style.width = '100%';
-      }
-
-      // Render first frames and attach scroll handlers before fading out preloader
-      initScrollAnimations();
-
-      setTimeout(() => {
-        if (preloader) {
-          preloader.style.pointerEvents = 'none';
-          preloader.style.opacity = '0';
-          setTimeout(() => {
-            preloader.style.display = 'none';
-          }, 600);
-        }
-      }, 450);
-    } else {
-      requestAnimationFrame(runPreloaderLoop);
-    }
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
-  // Trigger smooth preloader loop
+  function runPreloaderLoop(now) {
+    if (preloaderDismissed) return;
+    if (helloStartTime === null) helloStartTime = now;
+
+    const assetsReady = overallLoaded >= totalCriticalImages;
+    const cycleElapsed = (now - helloStartTime) % HELLO_CYCLE_MS;
+
+    if (cycleElapsed <= HELLO_DRAW_MS) {
+      // Smoothly draw "hello" from start to end
+      const progress = easeInOutCubic(cycleElapsed / HELLO_DRAW_MS);
+      if (helloSvg) helloSvg.style.opacity = '1';
+      if (helloPath) {
+        helloPath.style.strokeDashoffset = HELLO_PATH_LENGTH * (1 - progress);
+      }
+      requestAnimationFrame(runPreloaderLoop);
+      return;
+    }
+
+    if (cycleElapsed <= HELLO_DRAW_MS + HELLO_HOLD_MS) {
+      // Hold full "hello" cleanly
+      if (helloSvg) helloSvg.style.opacity = '1';
+      if (helloPath) helloPath.style.strokeDashoffset = 0;
+
+      if (assetsReady) {
+        // Complete: initialize scroll canvases underneath, then fade preloader out
+        preloaderDismissed = true;
+        initScrollAnimations();
+
+        setTimeout(() => {
+          if (preloader) {
+            preloader.style.pointerEvents = 'none';
+            preloader.style.opacity = '0';
+            setTimeout(() => {
+              preloader.style.display = 'none';
+            }, 600);
+          }
+        }, 250);
+        return;
+      }
+
+      requestAnimationFrame(runPreloaderLoop);
+      return;
+    }
+
+    // Still loading after hold: softly fade "hello" out before writing again
+    const fadeProgress = (cycleElapsed - HELLO_DRAW_MS - HELLO_HOLD_MS) / HELLO_FADE_MS;
+    if (helloSvg) helloSvg.style.opacity = String(Math.max(1 - fadeProgress, 0));
+    if (helloPath) helloPath.style.strokeDashoffset = 0;
+    requestAnimationFrame(runPreloaderLoop);
+  }
+
+  // Trigger smooth Apple "hello" loop
   requestAnimationFrame(runPreloaderLoop);
 
   // Track visibility of scroll sequences to save rendering overhead

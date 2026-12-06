@@ -9,7 +9,7 @@ An unofficial, interactive product showcase concept for the **iPhone 17 Pro Max 
 ## Features
 
 - **Apple "hello" Loading Screen**
-  - Minimalist black preloader featuring a continuous cursive `"hello"` SVG stroke-draw animation and thin progress indicator synchronized with WebP frame decoding.
+  - Minimalist black preloader featuring a continuous cursive `"hello"` SVG stroke-draw animation while WebP frame sequences decode.
 - **Scroll-Bound WebP Frame Sequences (WebCodecs)**
   - Uses the browser `ImageDecoder` API (`preloadWebP`) to decode animated WebP assets directly into GPU-ready `ImageBitmap` frames, eliminating hundreds of individual HTTP frame requests (with an `Image` fallback if `ImageDecoder` is unavailable).
   - **Hero Sequence (`Animation 2.webp`)**: 112-frame sequence showing two phones separating as you scroll.
