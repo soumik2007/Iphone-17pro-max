@@ -161,12 +161,15 @@ document.addEventListener('DOMContentLoaded', () => {
         helloProgressBar.style.width = '100%';
       }
 
+      // Render first frames and attach scroll handlers before fading out preloader
+      initScrollAnimations();
+
       setTimeout(() => {
         if (preloader) {
+          preloader.style.pointerEvents = 'none';
           preloader.style.opacity = '0';
           setTimeout(() => {
             preloader.style.display = 'none';
-            initScrollAnimations();
           }, 600);
         }
       }, 450);
@@ -180,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Track visibility of scroll sequences to save rendering overhead
   let isContainer1Visible = false;
-  let isContainer2Visible = false;
+  let isContainer2Visible = true;
 
   const containerObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -271,8 +274,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const diff = config.targetFrame - config.currentFrame;
       
       if (isVisible && Math.abs(diff) > 0.02) {
-        // High-fidelity adaptive velocity lerp: silky smooth slow drift (0.07) up to fast catch-ups (0.28)
-        const factor = 0.07 + Math.min(Math.abs(diff) * 0.012, 0.21);
+        // High-fidelity adaptive velocity lerp with snappy initial response
+        const factor = 0.14 + Math.min(Math.abs(diff) * 0.015, 0.22);
         config.currentFrame += diff * factor;
         
         // Clamp current frame inside range
@@ -398,9 +401,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Start preloads
-  preloadWebP(animation1Config);
+  // Start preloads (Hero sequence first)
   preloadWebP(animation2Config);
+  preloadWebP(animation1Config);
 
   // Initialize Canvas Loops once images are loaded
   function initScrollAnimations() {
