@@ -9,32 +9,19 @@
   <style>
     #preloader {
       position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       background-color: #000000;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 9999;
-      transition: opacity 0.5s ease;
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .preloader-logo {
-      font-size: 28px;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 24px;
-      letter-spacing: -0.02em;
-    }
-    .preloader-logo span {
-      color: #ff5625;
-    }
-
-    .preloader-text {
-      color: #a0a0a0;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.15em;
-      font-family: sans-serif;
+    #hello-path {
+      stroke-dasharray: 2000;
+      stroke-dashoffset: 2000;
     }
   </style>
 
@@ -43,56 +30,30 @@
 </head>
 <body>
 
-  <!-- Loading Preloader Overlay (Creative Vector Artwork & Apple Branding) -->
-  <div id="preloader">
-    <!-- Futuristic CAD background grid and interactive particle system canvas -->
-    <canvas id="preloader-canvas"></canvas>
-    
-    <!-- Monospaced High-Tech Telemetry HUD Overlays -->
-    <div class="preloader-hud top-left">SYS.STATUS: <span id="hud-sys-status">CALIBRATING</span></div>
-    <div class="preloader-hud top-right">A19.NEURAL.LINK: <span id="hud-neural-bars" style="color: var(--primary); font-family: monospace;">[----------]</span> <span id="hud-neural-val">0%</span></div>
-    <div class="preloader-hud bottom-left">CHASSIS.ALIGNMENT: <span id="hud-alignment-status">LOCKING</span></div>
-    <div class="preloader-hud bottom-right">THERMAL.SHIELD: <span id="hud-thermal-status" style="color: var(--primary);">ACTIVE (GR. 5)</span></div>
-
-    <div class="loader-artwork">
-      <!-- Glowing backlight halo -->
-      <div class="loader-glow" id="loader-glow-halo"></div>
-      
-      <!-- Outer spinning mechanical aperture rings -->
-      <svg class="preloader-precision-rings" viewBox="0 0 200 200">
-        <circle class="ring-outer" cx="100" cy="100" r="92" fill="none" stroke="rgba(255, 86, 37, 0.22)" stroke-width="0.8" stroke-dasharray="12, 10, 4, 10" />
-        <circle class="ring-middle" cx="100" cy="100" r="78" fill="none" stroke="rgba(255, 255, 255, 0.12)" stroke-width="0.6" stroke-dasharray="8, 14, 12, 8" />
-        <circle class="ring-inner" cx="100" cy="100" r="62" fill="none" stroke="rgba(255, 86, 37, 0.14)" stroke-width="0.5" stroke-dasharray="3, 5" />
+  <!-- Simple Apple "hello" Loading Screen -->
+  <div id="preloader" aria-label="Loading">
+    <div class="hello-loader">
+      <svg class="hello-svg" viewBox="0 0 360 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="hello-stroke-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="78%" stop-color="#ffffff" />
+            <stop offset="100%" stop-color="#ff5625" />
+          </linearGradient>
+        </defs>
+        <path
+          id="hello-path"
+          d="M 28 88 C 52 72, 76 42, 76 24 C 76 14, 62 16, 59 30 C 55 54, 51 82, 49 102 C 52 80, 64 66, 76 66 C 87 66, 89 80, 87 93 C 86 101, 93 105, 102 100 C 116 93, 133 82, 133 71 C 133 63, 120 63, 116 72 C 111 84, 115 102, 131 102 C 143 102, 155 92, 165 78 C 178 60, 192 36, 192 23 C 192 14, 179 16, 176 30 C 172 55, 169 83, 173 96 C 176 104, 188 104, 199 93 C 214 78, 232 40, 232 23 C 232 14, 219 16, 216 30 C 212 55, 209 83, 213 96 C 216 104, 229 104, 243 92 C 254 81, 266 70, 279 69 C 266 68, 254 80, 255 93 C 256 105, 274 105, 285 95 C 296 85, 294 69, 280 69 C 272 69, 272 80, 285 82 C 300 84, 316 78, 328 70"
+          stroke="url(#hello-stroke-gradient)"
+          stroke-width="6.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
       </svg>
-      
-      <!-- Outer glowing vector phone outline -->
-      <svg class="phone-silhouette" viewBox="0 0 100 200" width="160" height="320">
-        <rect class="phone-frame" x="2" y="2" width="96" height="196" rx="16" fill="none" stroke="rgba(255, 86, 37, 0.12)" stroke-width="1.0" />
-        <rect id="phone-frame-progress" x="2" y="2" width="96" height="196" rx="16" fill="none" stroke="#ff5625" stroke-width="1.6" stroke-dasharray="600" stroke-dashoffset="600" />
-        <rect class="dynamic-island" x="35" y="10" width="30" height="8" rx="4" fill="rgba(255, 255, 255, 0.12)" stroke="none" />
-      </svg>
-      
-      <!-- Central metallic Apple logo with precise laser-drawing outline -->
-      <div class="apple-logo-wrap">
-        <svg class="apple-logo" viewBox="0 0 170 170" width="44" height="44">
-          <defs>
-            <linearGradient id="apple-gold-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffccb8" />
-              <stop offset="40%" stop-color="#ff5625" />
-              <stop offset="100%" stop-color="#9e1e00" />
-            </linearGradient>
-          </defs>
-          <path id="apple-logo-path" d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.34.13-9.13-1.92-14.34-6.15-3.23-2.62-7.08-7.2-11.55-13.76-4.74-6.93-8.52-14.59-11.34-22.97-2.82-8.38-4.23-16.59-4.23-24.64 0-11.85 2.96-21.7 8.87-29.54 5.92-7.85 13.33-11.83 22.25-11.95 4.35 0 9.01 1.22 13.98 3.67 4.96 2.45 8.35 3.67 10.15 3.67 1.68 0 5.16-1.29 10.45-3.88 5.29-2.58 9.9-3.83 13.82-3.76 10.74.88 18.96 4.95 24.67 12.21-8.98 5.46-13.4 12.98-13.26 22.56.14 7.6 2.76 13.92 7.87 18.96 5.1 5.04 11.22 7.74 18.36 8.12 2.7.13 5.56-.31 8.58-1.31 3.02-1.01 5.37-2.31 7.06-3.89 1.15 2.5 2.19 5.09 3.11 7.77.91 2.68 1.45 5.5 1.63 8.47zM119.22 17.65c0-5.83 2.06-11.16 6.18-15.97 4.12-4.82 9.09-7.55 14.93-8.2 0 .54.04 1.25.13 2.13.08.88.08 1.73.01 2.54-.7 5.76-2.88 11-6.53 15.74-3.66 4.74-8.62 7.66-14.9 8.78-.63-3.07-.82-5.74-.82-8.24z" 
-                fill="none" stroke="#ff5625" stroke-width="1.8" />
-        </svg>
+      <div class="hello-progress-track">
+        <div class="hello-progress-bar" id="hello-progress-bar"></div>
       </div>
     </div>
-    
-    <div class="preloader-logo" style="margin-top: 28px; font-size: 15px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; z-index: 10;">iPhone 17 Pro <span style="color: var(--primary);">Max</span></div>
-    
-
-    
-    <div class="preloader-text" id="preloader-status-text" style="font-size: 9px; opacity: 0.55; letter-spacing: 0.1em; transition: color 0.3s ease; z-index: 10;">Initializing Craftsmanship...</div>
   </div>
 
   <!-- Navigation Bar -->

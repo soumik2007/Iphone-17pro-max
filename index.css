@@ -849,146 +849,41 @@ footer {
 }
 
 
-/* Creative Preloader Artwork & Apple Branding */
-.loader-artwork {
-  position: relative;
-  width: 160px;
-  height: 320px;
+/* Simple Apple "hello" Loading Screen */
+.hello-loader {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 28px;
+  padding: 0 24px;
 }
 
-.phone-silhouette {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 160px;
-  height: 320px;
-  z-index: 10;
-  pointer-events: none;
+.hello-svg {
+  width: min(320px, 72vw);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 24px rgba(255, 86, 37, 0.14));
 }
 
-#phone-frame-progress {
-  transition: stroke-dashoffset 0.15s ease-out;
+#hello-path {
+  transition: stroke-dashoffset 0.12s linear;
 }
 
-.apple-logo-wrap {
-  position: relative;
-  z-index: 15;
-  animation: pulse-apple 3s infinite ease-in-out;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
+.hello-progress-track {
+  width: min(140px, 38vw);
+  height: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  overflow: hidden;
 }
 
-.apple-logo {
-  fill: rgba(255, 255, 255, 0); /* Start transparent fill, animate outline stroke instead */
-  transition: fill 1.4s cubic-bezier(0.16, 1, 0.3, 1), filter 1.4s ease;
-  filter: drop-shadow(0 0 0px rgba(255, 86, 37, 0));
-}
-
-#apple-logo-path {
-  stroke-dasharray: 600;
-  stroke-dashoffset: 600;
-  transition: stroke-dashoffset 0.15s ease-out, stroke 0.6s ease;
-}
-
-.apple-logo.loaded {
-  fill: url(#apple-gold-gradient);
-  filter: drop-shadow(0 0 18px rgba(255, 86, 37, 0.5));
-}
-
-.loader-glow {
-  position: absolute;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--primary) 0%, rgba(255, 86, 37, 0) 70%);
-  opacity: 0;
-  filter: blur(36px);
-  z-index: 5;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  transform: scale(0.6);
-  pointer-events: none;
-}
-
-/* Creative Preloader Background Canvas */
-#preloader-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
+.hello-progress-bar {
+  width: 0%;
   height: 100%;
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* Technical CAD concentric spinning aperture rings */
-.preloader-precision-rings {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 260px;
-  height: 260px;
-  z-index: 8;
-  pointer-events: none;
-}
-
-.ring-outer {
-  transform-origin: center;
-  animation: spin-clockwise 24s linear infinite;
-}
-
-.ring-middle {
-  transform-origin: center;
-  animation: spin-counter 16s linear infinite;
-}
-
-.ring-inner {
-  transform-origin: center;
-  animation: spin-clockwise 10s linear infinite;
-}
-
-/* HUD telemetry corner readouts */
-.preloader-hud {
-  position: absolute;
-  font-family: monospace;
-  font-size: 10px;
-  color: var(--on-surface-muted);
-  opacity: 0.45;
-  letter-spacing: 0.15em;
-  z-index: 12;
-  pointer-events: none;
-  background: rgba(0, 0, 0, 0.45);
-  padding: 6px 12px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  text-transform: uppercase;
-  transition: opacity 0.5s ease, color 0.3s ease;
-}
-
-.preloader-hud.top-left { top: 24px; left: 24px; }
-.preloader-hud.top-right { top: 24px; right: 24px; }
-.preloader-hud.bottom-left { bottom: 24px; left: 24px; }
-.preloader-hud.bottom-right { bottom: 24px; right: 24px; }
-
-@keyframes spin-clockwise {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-@keyframes spin-counter {
-  0% { transform: rotate(360deg); }
-  100% { transform: rotate(0deg); }
-}
-
-@keyframes pulse-apple {
-  0%, 100% { transform: scale(1); opacity: 0.9; }
-  50% { transform: scale(1.05); opacity: 1; }
+  background: #ffffff;
+  border-radius: 9999px;
+  transition: width 0.12s linear;
 }
 
 /* Pre-order Premium Invitation Card Upgrades */
@@ -1198,26 +1093,6 @@ footer {
     transform: translate(-50%, -44%) !important;
   }
 
-  .preloader-hud {
-    font-size: 8px;
-    padding: 4px 8px;
-    letter-spacing: 0.08em;
-  }
-  
-  /* Hide bottom HUD elements on small phone viewports to keep focus on central logo artwork */
-  .preloader-hud.bottom-left,
-  .preloader-hud.bottom-right {
-    display: none !important;
-  }
-  
-  .preloader-hud.top-left { top: 12px; left: 12px; }
-  .preloader-hud.top-right { top: 12px; right: 12px; }
-  
-  /* Logo adjustments inside preloader */
-  .preloader-logo {
-    font-size: 13px !important;
-  }
-  
   /* Adaptive Minimalist Navigation bar sizes for phones */
   .nav-logo {
     font-size: 17px;

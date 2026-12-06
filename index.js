@@ -45,89 +45,22 @@ document.addEventListener('DOMContentLoaded', () => {
     targetFrame: 1
   };
 
-  // Preloader Overlay elements & Apple branding controls
+  // Simple Apple "hello" preloader elements
   const preloader = document.getElementById('preloader');
-  const preloaderStatusText = document.getElementById('preloader-status-text');
-  const phoneFrameProgress = document.getElementById('phone-frame-progress');
-  const loaderGlowHalo = document.getElementById('loader-glow-halo');
+  const helloPath = document.getElementById('hello-path');
+  const helloProgressBar = document.getElementById('hello-progress-bar');
   const totalCriticalImages = animation1Config.totalFrames + animation2Config.totalFrames;
-  
-  // Custom HUD elements
-  const hudSysStatus = document.getElementById('hud-sys-status');
-  const hudNeuralBars = document.getElementById('hud-neural-bars');
-  const hudNeuralVal = document.getElementById('hud-neural-val');
-  const hudAlignmentStatus = document.getElementById('hud-alignment-status');
-  
-  // Apple logo stroke path drawing variables
-  const appleLogoPath = document.getElementById('apple-logo-path');
-  const appleLogoSvg = document.querySelector('.apple-logo');
-  let applePathLength = 0;
-  
-  if (appleLogoPath) {
-    applePathLength = appleLogoPath.getTotalLength();
-    appleLogoPath.style.strokeDasharray = applePathLength;
-    appleLogoPath.style.strokeDashoffset = applePathLength;
-  }
-  
-  // Interactive CAD background preloader canvas
-  const preloaderCanvas = document.getElementById('preloader-canvas');
-  let pCtx = null;
-  let particles = [];
-  let mouse = { x: null, y: null, radius: 120 };
-  
-  if (preloaderCanvas) {
-    pCtx = preloaderCanvas.getContext('2d');
-    
-    const resizePreloaderCanvas = () => {
-      preloaderCanvas.width = window.innerWidth;
-      preloaderCanvas.height = window.innerHeight;
-    };
-    resizePreloaderCanvas();
-    window.addEventListener('resize', resizePreloaderCanvas);
-    
-    // Interactivity: Cursor pushes floating micro-particles
-    const preloaderEl = document.getElementById('preloader');
-    if (preloaderEl) {
-      preloaderEl.addEventListener('mousemove', (e) => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-      });
-      preloaderEl.addEventListener('mouseleave', () => {
-        mouse.x = null;
-        mouse.y = null;
-      });
-    }
-    
-    // Spawn 40 float particles
-    const particleCount = 45;
-    for (let i = 0; i < particleCount; i++) {
-      particles.push({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        size: Math.random() * 2 + 1,
-        speedX: (Math.random() - 0.5) * 0.5,
-        speedY: (Math.random() - 0.5) * 0.5,
-        color: i % 2 === 0 ? '#ff5625' : '#ff825c',
-        opacity: Math.random() * 0.45 + 0.15
-      });
-    }
+
+  let helloPathLength = 0;
+  if (helloPath) {
+    helloPathLength = helloPath.getTotalLength();
+    helloPath.style.strokeDasharray = helloPathLength;
+    helloPath.style.strokeDashoffset = helloPathLength;
   }
 
   let overallLoaded = 0;
   let targetPercent = 0;
   let displayPercent = 0;
-
-  // Custom technical logs for Apple Obsidian Flare theme
-  const loadingLogs = [
-    { threshold: 0, text: 'Initializing Obsidian Flare Core...' },
-    { threshold: 12, text: 'Configuring Grade 5 Titanium parameters...' },
-    { threshold: 28, text: 'Atomizing orange micro-texture vapor layers...' },
-    { threshold: 46, text: 'Threading A19 Pro neural silicon circuits...' },
-    { threshold: 62, text: 'Calibrating modular dynamic display lines...' },
-    { threshold: 78, text: 'Aligning graphitic heat-sink interfaces...' },
-    { threshold: 92, text: 'Completing nanometer chassis inspections...' },
-    { threshold: 100, text: 'Obsidian Flare fully crafted.' }
-  ];
 
   // Track scroll positions for animation interpolation
   let isNavigating = false;
@@ -196,203 +129,47 @@ document.addEventListener('DOMContentLoaded', () => {
       targetPercent = Math.min((overallLoaded / totalCriticalImages) * 100, 100);
     };
   }
-  // Smoothly interpolate preloader progress for premium pacing (optimized at an energetic ~2s to eliminate user friction)
+  // Smoothly draw the Apple "hello" script as WebP animations decode
   function runPreloaderLoop() {
-    const step = Math.min((targetPercent - displayPercent) * 0.045 + 0.16, 0.6);
-    
+    const step = Math.min((targetPercent - displayPercent) * 0.08 + 0.35, 1.4);
+
     if (displayPercent < targetPercent) {
       displayPercent += step;
     } else if (displayPercent < 98) {
-      // Fast background progression while awaiting final image loads
-      displayPercent += 0.06;
+      displayPercent += 0.12;
     }
-    
+
     displayPercent = Math.min(displayPercent, 100);
     const roundedPercent = Math.round(displayPercent);
-    
-    // 1. Draw preloader background canvas (grid and interactive particle system)
-    if (pCtx) {
-      pCtx.clearRect(0, 0, preloaderCanvas.width, preloaderCanvas.height);
-      const w = preloaderCanvas.width;
-      const h = preloaderCanvas.height;
-      const centerX = w / 2;
-      const centerY = h / 2;
-      
-      // Technical engineering grid drawing
-      pCtx.strokeStyle = 'rgba(255, 86, 37, 0.025)';
-      pCtx.lineWidth = 0.5;
-      const gridSize = 50;
-      
-      for (let x = centerX % gridSize; x < w; x += gridSize) {
-        pCtx.beginPath();
-        pCtx.moveTo(x, 0);
-        pCtx.lineTo(x, h);
-        pCtx.stroke();
-      }
-      for (let y = centerY % gridSize; y < h; y += gridSize) {
-        pCtx.beginPath();
-        pCtx.moveTo(0, y);
-        pCtx.lineTo(w, y);
-        pCtx.stroke();
-      }
-      
-      // Blueprint center axes lines
-      pCtx.strokeStyle = 'rgba(255, 86, 37, 0.06)';
-      pCtx.setLineDash([4, 8]);
-      pCtx.beginPath();
-      pCtx.moveTo(centerX, centerY - 280);
-      pCtx.lineTo(centerX, centerY + 280);
-      pCtx.moveTo(centerX - 280, centerY);
-      pCtx.lineTo(centerX + 280, centerY);
-      pCtx.stroke();
-      pCtx.setLineDash([]); // Reset dash
-      
-      // Technical circles
-      pCtx.strokeStyle = 'rgba(255, 255, 255, 0.015)';
-      pCtx.beginPath();
-      pCtx.arc(centerX, centerY, 190, 0, Math.PI * 2);
-      pCtx.arc(centerX, centerY, 330, 0, Math.PI * 2);
-      pCtx.stroke();
-      
-      // Drifting vector particles drawing
-      particles.forEach(p => {
-        p.x += p.speedX;
-        p.y += p.speedY;
-        
-        // Wrap screen limits
-        if (p.x < 0) p.x = w;
-        if (p.x > w) p.x = 0;
-        if (p.y < 0) p.y = h;
-        if (p.y > h) p.y = 0;
-        
-        // Repulsion cursor physics
-        if (mouse.x !== null && mouse.y !== null) {
-          const dx = p.x - mouse.x;
-          const dy = p.y - mouse.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < mouse.radius) {
-            const force = (mouse.radius - dist) / mouse.radius;
-            p.x += (dx / dist) * force * 5.0;
-            p.y += (dy / dist) * force * 5.0;
-          }
-        }
-        
-        // Particle merge/gravity pull once loading is near complete (93%+)
-        if (displayPercent >= 93) {
-          const dx = centerX - p.x;
-          const dy = centerY - p.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist > 8) {
-            p.x += (dx / dist) * 7.5;
-            p.y += (dy / dist) * 7.5;
-            p.size = Math.max(p.size - 0.04, 0.15);
-          }
-        }
-        
-        pCtx.fillStyle = p.color;
-        pCtx.globalAlpha = p.opacity;
-        pCtx.beginPath();
-        pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        pCtx.fill();
-        pCtx.globalAlpha = 1.0;
-      });
+
+    // Animate the cursive "hello" stroke-dashoffset
+    if (helloPath && helloPathLength > 0) {
+      helloPath.style.strokeDashoffset = helloPathLength * (1 - displayPercent / 100);
     }
 
-    
-    // 3. Animate the SVG phone outline laser (total length of 600)
-    if (phoneFrameProgress) {
-      const offset = 600 - (displayPercent / 100) * 600;
-      phoneFrameProgress.style.strokeDashoffset = offset;
-    }
-    
-    // 4. Trace the Apple outline path programmatically
-    if (appleLogoPath && applePathLength > 0) {
-      const appleOffset = applePathLength - (displayPercent / 100) * applePathLength;
-      appleLogoPath.style.strokeDashoffset = appleOffset;
-      
-      // Slow down drawing speed towards the end for nice anticipation
-      if (roundedPercent >= 99) {
-        appleLogoPath.style.strokeDashoffset = 0;
-      }
-    }
-    
-    // 5. Magnify and illuminate the glowing backlight halo
-    if (loaderGlowHalo) {
-      loaderGlowHalo.style.opacity = (displayPercent / 100) * 0.48;
-      loaderGlowHalo.style.transform = `scale(${0.65 + (displayPercent / 100) * 0.55})`;
-    }
-    
-    // 6. Update corner telemetry HUD
-    if (hudNeuralVal) {
-      hudNeuralVal.textContent = `${roundedPercent}%`;
-    }
-    if (hudNeuralBars) {
-      const barCount = Math.floor(roundedPercent / 10);
-      const filledBars = '█'.repeat(barCount);
-      const emptyBars = '-'.repeat(10 - barCount);
-      hudNeuralBars.textContent = `[${filledBars}${emptyBars}]`;
-    }
-    if (hudSysStatus) {
-      if (roundedPercent < 30) {
-        hudSysStatus.textContent = 'BOOTING SYSTEMS...';
-        hudSysStatus.style.color = '#a0a0a0';
-      } else if (roundedPercent < 80) {
-        hudSysStatus.textContent = 'CALIBRATING CORE...';
-        hudSysStatus.style.color = 'var(--primary)';
-      } else {
-        hudSysStatus.textContent = 'A19 PRO ACTIVE';
-        hudSysStatus.style.color = '#00ff66';
-      }
-    }
-    if (hudAlignmentStatus) {
-      if (roundedPercent < 50) {
-        hudAlignmentStatus.textContent = 'CHASSIS ALIGNING';
-      } else if (roundedPercent < 90) {
-        hudAlignmentStatus.textContent = 'TITANIUM GR. 5 SECURED';
-        hudAlignmentStatus.style.color = 'var(--primary)';
-      } else {
-        hudAlignmentStatus.textContent = 'SYSTEMS SECURE';
-        hudAlignmentStatus.style.color = '#00ff66';
-      }
-    }
-    
-    // 7. Update the main status text block
-    if (preloaderStatusText) {
-      let currentLog = loadingLogs[0].text;
-      for (let log of loadingLogs) {
-        if (roundedPercent >= log.threshold) {
-          currentLog = log.text;
-        }
-      }
-      preloaderStatusText.textContent = `${currentLog} (${roundedPercent}%)`;
+    // Update minimalist progress bar
+    if (helloProgressBar) {
+      helloProgressBar.style.width = `${displayPercent}%`;
     }
 
-    // Await both absolute file completions AND smooth sweep reaching 100%
+    // Wait for both WebP sequences and smooth draw completion
     if (overallLoaded >= totalCriticalImages && roundedPercent >= 100) {
-      // Transition Apple Logo fill to gradient and trigger flare flash
-      if (appleLogoSvg) {
-        appleLogoSvg.classList.add('loaded');
+      if (helloPath) {
+        helloPath.style.strokeDashoffset = 0;
       }
-      if (appleLogoPath) {
-        appleLogoPath.style.stroke = 'transparent';
+      if (helloProgressBar) {
+        helloProgressBar.style.width = '100%';
       }
-      
-      // Complete preloader dissolve sequence after a nice pause
+
       setTimeout(() => {
         if (preloader) {
           preloader.style.opacity = '0';
-          // Hide corner HUDs
-          document.querySelectorAll('.preloader-hud').forEach(el => {
-            el.style.opacity = '0';
-          });
-          
           setTimeout(() => {
             preloader.style.display = 'none';
-            // Trigger reveals and initialize animation loops
             initScrollAnimations();
-          }, 700);
+          }, 600);
         }
-      }, 700);
+      }, 450);
     } else {
       requestAnimationFrame(runPreloaderLoop);
     }
