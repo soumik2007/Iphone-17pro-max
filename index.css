@@ -866,8 +866,9 @@ footer {
 }
 
 #hello-path {
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
+  stroke-dasharray: 1000 2000;
+  stroke-dashoffset: 1020;
+  visibility: hidden;
 }
 
 /* Pre-order Premium Invitation Card Upgrades */

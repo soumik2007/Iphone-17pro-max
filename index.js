@@ -54,8 +54,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const HELLO_PATH_LENGTH = 1000; // Matches pathLength="1000" on #hello-path
   if (helloPath) {
-    helloPath.style.strokeDasharray = HELLO_PATH_LENGTH;
-    helloPath.style.strokeDashoffset = HELLO_PATH_LENGTH;
+    helloPath.style.strokeDasharray = `${HELLO_PATH_LENGTH} ${HELLO_PATH_LENGTH * 2}`;
+    helloPath.style.strokeDashoffset = HELLO_PATH_LENGTH + 20;
+    helloPath.style.visibility = 'hidden';
   }
 
   let overallLoaded = 0;
@@ -155,7 +156,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (helloPath) {
-      helloPath.style.strokeDashoffset = HELLO_PATH_LENGTH * (1 - displayProgress);
+      if (displayProgress > 0.002) {
+        helloPath.style.visibility = 'visible';
+        helloPath.style.strokeDashoffset = HELLO_PATH_LENGTH * (1 - displayProgress);
+      } else {
+        helloPath.style.visibility = 'hidden';
+        helloPath.style.strokeDashoffset = HELLO_PATH_LENGTH + 20;
+      }
     }
 
     if (allFilesLoaded && displayProgress >= 0.999) {
